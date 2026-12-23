@@ -62,7 +62,7 @@ cardify-frontend/
 ### 1. Clone the repository
 
 ```bash
-git clone <FRONTEND_REPOSITORY_URL>
+git clone <https://github.com/CARDIFY-GROUP/CARDIFY-FRONTENT.git>
 ```
 
 Replace the placeholder with your team's frontend GitHub URL.
@@ -113,4 +113,5 @@ The frontend is being developed step by step. Update this README when the team a
 - **Project:** CARDIFY – Digital Business Card Generator
 - **Team Leader:** Veasna TOUCH (Kevin)
 - **Class:** WEP-C 2027 – Passerelles Numériques Cambodia
-- **Team Members:** Add team members' names here.
+- **Team Member:** Sotheany HOU ( FRONT-END)
+- **Team Member:** Soklin CHORK ( BACK-END)
