@@ -1,0 +1,65 @@
+/* =========================================================
+   CARDIFY – Responsive rules
+   Desktop-first: styles in style.css are for large screens,
+   and each block below adjusts them for smaller screens.
+   Breakpoints:  ≤ 992px tablet · ≤ 768px mobile menu · ≤ 480px small phone
+   ========================================================= */
+
+/* Tablet */
+@media (max-width: 992px) {
+  .hero { padding: 48px 0 64px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-text { text-align: center; }
+  .lead { margin-inline: auto; }
+  .hero-actions, .hero-stats { justify-content: center; }
+  .hero-visual { max-width: 560px; width: 100%; margin-inline: auto; }
+
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .create-grid { grid-template-columns: 1fr; }
+  /* display:contents lets the sticky box use the whole grid as its scroll area */
+  .preview-panel { display: contents; }
+  .preview-sticky { order: -1; }
+  /* Small screens: keep a compact preview pinned under the header while the form scrolls */
+  .preview-sticky { position: sticky; top: calc(var(--header-h) - 1px); z-index: 20; padding: 8px; box-shadow: var(--shadow-lg); }
+  .preview-sticky .preview-title, .preview-sticky .hint { display: none; }
+  .preview-sticky .preview-box { max-width: 300px; margin-inline: auto; }
+  .about { grid-template-columns: 1fr; gap: 20px; }
+  .section { padding: 64px 0; }
+}
+
+/* Mobile: the menu becomes a dropdown opened by the hamburger button */
+@media (max-width: 768px) {
+  .nav-toggle { display: flex; }
+  .nav-menu {
+    position: absolute; left: 0; right: 0; top: var(--header-h);
+    flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 16px 20px 20px; background: #fff;
+    border-bottom: 1px solid var(--border); box-shadow: var(--shadow-md);
+    display: none;
+  }
+  .nav-menu.open { display: flex; }          /* JS adds/removes the "open" class */
+  .nav-link { display: block; padding: 12px 14px; border-radius: 10px; }
+  .nav-cta { margin: 8px 0 0; }
+  .nav-cta .btn { width: 100%; }
+
+  .steps { grid-template-columns: 1fr; }
+  .footer-grid { flex-direction: column; }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .grid-3 { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-panel fieldset { padding: 16px; }
+  .form-actions .btn { width: 100%; }
+  .tpl-grid, .saved-grid { grid-template-columns: 1fr; }
+  .photo-row { flex-direction: column; align-items: flex-start; }
+  .hero-actions .btn { width: 100%; }
+  .hero-stats { gap: 22px; }
+}
+
+/* Log in / Log out inside the mobile menu */
+@media (max-width: 768px) {
+  .nav-user { margin: 8px 0 0; justify-content: space-between; }
+  .nav-user > a.btn { width: 100%; }
+}
