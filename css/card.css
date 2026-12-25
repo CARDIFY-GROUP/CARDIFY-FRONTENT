@@ -1,0 +1,299 @@
+/* =========================================================
+   CARDIFY – the business card itself
+   The card is designed at a FIXED size (560 x 320 px = 3.5 x 2 in).
+   JavaScript scales it with --scale to fit any frame (preview.js).
+   Colours and font come from CSS variables set on each card:
+     --card-bg  --card-text  --card-accent  --card-font
+   ========================================================= */
+
+/* The frame has a 7:4 shape and any width; the card inside is scaled to fit. */
+.card-frame {
+  position: relative; width: 100%; aspect-ratio: 7 / 4;
+  overflow: hidden; border-radius: 14px; box-shadow: var(--shadow-lg);
+}
+
+.cf-card {
+  position: absolute; left: 0; top: 0; width: 560px; height: 320px;
+  transform: scale(var(--scale, 1)); transform-origin: 0 0;
+  background: var(--card-bg); color: var(--card-text);
+  font-family: var(--card-font); line-height: 1.35; overflow: hidden;
+}
+.cf-card *, .cf-card *::before, .cf-card *::after { box-sizing: border-box; }
+.cf-card p, .cf-card ul { margin: 0; padding: 0; list-style: none; }
+.cf-card.is-export { transform: none; }
+
+/* ----- shared layout ----- */
+.cf-body { position: relative; z-index: 2; height: 100%; padding: 30px 36px; display: flex; flex-direction: column; }
+.cf-head { display: flex; align-items: center; gap: 18px; }
+.cf-avatar {
+  width: 70px; height: 70px; flex: none; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card-accent); color: #fff; font-size: 26px; font-weight: 700;
+}
+.cf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cf-id { flex: 1; min-width: 0; }
+.cf-name { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-job { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--card-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-company { margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-placeholder { opacity: .4; }
+.cf-card .cf-desc { margin-top: 14px; max-width: 85%; max-height: 34px; overflow: hidden; font-size: 12px; opacity: .85; }
+.cf-card .cf-contact { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; }
+.cf-contact li { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cf-contact svg { flex: none; }
+.cf-contact span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-card .cf-socials { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cf-socials span { font-size: 11px; font-weight: 500; padding: 3px 10px; border: 1px solid var(--card-accent); border-radius: 999px; }
+
+/* ----- 1. Modern Minimal: accent stripe on the left ----- */
+.tpl-modern-minimal::before { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 100%; background: var(--card-accent); }
+.tpl-modern-minimal .cf-body { padding-left: 44px; }
+.tpl-modern-minimal .cf-avatar { border-radius: 18px; }
+
+/* ----- 2. Professional Corporate: blue band on top, orange line below ----- */
+.tpl-professional-corporate::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 18px; background: var(--card-accent); }
+.tpl-professional-corporate::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 8px; background: #F97316; }
+.tpl-professional-corporate .cf-body { padding-top: 42px; padding-bottom: 26px; }
+.tpl-professional-corporate .cf-avatar { border-radius: 12px; }
+.tpl-professional-corporate .cf-name { font-size: 27px; }
+
+/* ----- 3. Creative Gradient: gradient + orange sun ----- */
+.tpl-creative-gradient { background: linear-gradient(135deg, var(--card-bg), var(--card-accent)); }
+.tpl-creative-gradient::after { content: ""; position: absolute; right: -70px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: #F97316; opacity: .92; }
+.tpl-creative-gradient .cf-avatar { background: rgba(255, 255, 255, .22); border: 3px solid #fff; }
+.tpl-creative-gradient .cf-job { color: #FFEDD5; }
+.tpl-creative-gradient .cf-socials span { border-color: rgba(255, 255, 255, .8); }
+
+/* ----- 4. Dark Elegant: thin accent frame ----- */
+.tpl-dark-elegant::before { content: ""; position: absolute; inset: 12px; border: 1px solid var(--card-accent); opacity: .75; z-index: 1; pointer-events: none; }
+.tpl-dark-elegant .cf-body { padding: 36px 44px; }
+.tpl-dark-elegant .cf-avatar { color: #0F172A; }
+.tpl-dark-elegant .cf-company { color: var(--card-accent); opacity: 1; }
+
+/* ----- 5. Sunrise Orange: playful circles ----- */
+.tpl-sunrise-orange::before { content: ""; position: absolute; right: -80px; top: -90px; width: 250px; height: 250px; border-radius: 50%; background: var(--card-accent); }
+.tpl-sunrise-orange::after { content: ""; position: absolute; right: 120px; top: -60px; width: 110px; height: 110px; border-radius: 50%; background: #7C3AED; opacity: .85; }
+.tpl-sunrise-orange .cf-avatar { background: #7C3AED; }
+
+/* ----- 6. Ocean Wave ----- */
+.tpl-ocean-wave { background: linear-gradient(160deg, var(--card-bg), #2563EB); }
+.tpl-ocean-wave::before { content: ""; position: absolute; left: -80px; bottom: -150px; width: 760px; height: 230px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+.tpl-ocean-wave::after { content: ""; position: absolute; left: -160px; bottom: -190px; width: 900px; height: 230px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
+.tpl-ocean-wave .cf-avatar { background: rgba(255, 255, 255, .2); border: 3px solid rgba(255, 255, 255, .85); }
+.tpl-ocean-wave .cf-job { color: #FED7AA; }
+.tpl-ocean-wave .cf-socials span { border-color: rgba(255, 255, 255, .7); }
+
+/* ----- 7. Neon Night ----- */
+.tpl-neon-night { background: linear-gradient(135deg, var(--card-bg), #1E1B4B); }
+.tpl-neon-night::before { content: ""; position: absolute; right: -60px; top: -60px; width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(circle, rgba(124, 58, 237, .6), rgba(124, 58, 237, 0) 70%); }
+.tpl-neon-night::after { content: ""; position: absolute; left: -60px; bottom: -80px; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle, rgba(249, 115, 22, .4), rgba(249, 115, 22, 0) 70%); }
+.tpl-neon-night .cf-body { border-left: 4px solid var(--card-accent); }
+.tpl-neon-night .cf-avatar { color: #0B1020; box-shadow: 0 0 0 3px #0B1020, 0 0 0 5px var(--card-accent); }
+.tpl-neon-night .cf-socials span { border-color: var(--card-accent); }
+
+/* ----- 8. Soft Pastel ----- */
+.tpl-soft-pastel::before { content: ""; position: absolute; right: -50px; bottom: -80px; width: 240px; height: 240px; border-radius: 50%; background: #FED7AA; }
+.tpl-soft-pastel::after { content: ""; position: absolute; right: 120px; bottom: -110px; width: 170px; height: 170px; border-radius: 50%; background: #BFDBFE; }
+.tpl-soft-pastel .cf-avatar { border: 4px solid #fff; box-shadow: 0 4px 12px rgba(46, 16, 101, .2); }
+
+/* ----- 9. Split Modern: colour panel on the left ----- */
+.tpl-split-modern::before { content: ""; position: absolute; left: 0; top: 0; width: 200px; height: 100%; background: var(--card-accent); }
+.tpl-split-modern::after { content: ""; position: absolute; left: 200px; top: 0; width: 8px; height: 100%; background: #F97316; }
+.tpl-split-modern .cf-body { padding: 34px 30px 30px 236px; }
+.tpl-split-modern .cf-head { display: block; }
+.tpl-split-modern .cf-avatar { position: absolute; left: 40px; top: 100px; width: 120px; height: 120px; font-size: 44px; border: 4px solid #fff; background: rgba(255, 255, 255, .2); }
+.tpl-split-modern .has-qr .cf-avatar { top: 40px; }
+.tpl-split-modern .cf-name { font-size: 26px; }
+.tpl-split-modern .cf-job { margin-top: 6px; }
+.cf-card.tpl-split-modern .cf-contact { grid-template-columns: 1fr; }
+.cf-card.tpl-split-modern .has-qr .cf-contact, .cf-card.tpl-split-modern .has-qr .cf-socials { margin-right: 0; }
+.tpl-split-modern .cf-qr { left: 56px; right: auto; bottom: 26px; width: 88px; height: 88px; }
+.tpl-split-modern .cf-desc { max-width: 100%; }
+
+/* ----- 10. Royal Purple ----- */
+.tpl-royal-purple { background: linear-gradient(160deg, var(--card-bg), #5B21B6); }
+.tpl-royal-purple::before { content: ""; position: absolute; right: -100px; top: -100px; width: 320px; height: 320px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); }
+.tpl-royal-purple::after { content: ""; position: absolute; right: -45px; top: -45px; width: 210px; height: 210px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); background: rgba(249, 115, 22, .16); }
+.tpl-royal-purple .cf-avatar { color: #2E1065; }
+.tpl-royal-purple .cf-socials span { border-color: rgba(255, 255, 255, .55); }
+
+/* ----- 11. Bold Stripes ----- */
+.tpl-bold-stripes::before { content: ""; position: absolute; right: -50px; top: -60px; width: 190px; height: 460px; transform: rotate(22deg); background: linear-gradient(90deg, #2563EB 0%, #2563EB 33%, #7C3AED 33%, #7C3AED 66%, #F97316 66%, #F97316 100%); }
+.tpl-bold-stripes .cf-id { max-width: 290px; flex: none; }
+.tpl-bold-stripes .cf-avatar { border-radius: 16px; }
+.cf-card.tpl-bold-stripes .cf-contact { margin-right: 120px; grid-template-columns: 1fr; gap: 4px; }
+.cf-card.tpl-bold-stripes .cf-socials { margin-right: 120px; }
+.cf-card.tpl-bold-stripes .has-qr .cf-contact, .cf-card.tpl-bold-stripes .has-qr .cf-socials { margin-right: 130px; }
+.tpl-bold-stripes .cf-qr { box-shadow: 0 2px 10px rgba(15, 23, 42, .25); }
+
+/* ----- 12. Centered Classic ----- */
+.tpl-centered-classic::before { content: ""; position: absolute; left: 240px; top: 0; width: 80px; height: 5px; background: var(--card-accent); }
+.tpl-centered-classic::after { content: ""; position: absolute; left: 36px; right: 36px; bottom: 12px; height: 1px; background: var(--card-accent); opacity: .4; }
+.tpl-centered-classic .cf-body { align-items: center; text-align: center; padding: 26px 36px 28px; }
+.tpl-centered-classic .cf-head { flex-direction: column; gap: 6px; }
+.tpl-centered-classic .cf-id { flex: none; max-width: 400px; }
+.tpl-centered-classic .cf-avatar { width: 58px; height: 58px; font-size: 21px; }
+.tpl-centered-classic .cf-name { font-size: 26px; }
+.tpl-centered-classic .cf-job { margin-top: 2px; }
+.tpl-centered-classic .cf-desc { margin-top: 8px; max-width: 80%; }
+.cf-card.tpl-centered-classic .cf-contact { justify-content: center; gap: 4px 20px; width: 100%; }
+.tpl-centered-classic .cf-contact li { justify-content: center; }
+.cf-card.tpl-centered-classic .cf-socials { justify-content: center; }
+.cf-card.tpl-centered-classic .has-qr .cf-contact, .cf-card.tpl-centered-classic .has-qr .cf-socials { margin-right: 0; }
+.cf-card.tpl-centered-classic .has-qr .cf-contact { grid-template-columns: 1fr 1fr; }
+.tpl-centered-classic .cf-qr { top: 20px; right: 28px; bottom: auto; width: 70px; height: 70px; padding: 4px; border: 1px solid #E2E8F0; }
+
+/* ----- 13. Sunset Glow ----- */
+.tpl-sunset-glow { background: linear-gradient(170deg, var(--card-bg), var(--card-accent)); }
+.tpl-sunset-glow::before { content: ""; position: absolute; right: -50px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.tpl-sunset-glow::after { content: ""; position: absolute; right: 60px; bottom: -60px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.tpl-sunset-glow .cf-avatar { background: rgba(255, 255, 255, .25); border: 3px solid #fff; }
+.tpl-sunset-glow .cf-job { color: #FFEDD5; }
+.tpl-sunset-glow .cf-socials span { border-color: rgba(255, 255, 255, .8); }
+
+/* ----- 14. Blueprint ----- */
+.tpl-blueprint { background-color: var(--card-bg); background-image: linear-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .09) 1px, transparent 1px); background-size: 28px 28px; }
+.tpl-blueprint::before { content: ""; position: absolute; left: 0; bottom: 0; width: 42%; height: 10px; background: var(--card-accent); }
+.tpl-blueprint::after { content: ""; position: absolute; right: 20px; top: 20px; width: 36px; height: 36px; border-top: 3px solid var(--card-accent); border-right: 3px solid var(--card-accent); }
+.tpl-blueprint .cf-avatar { border-radius: 10px; background: rgba(255, 255, 255, .15); border: 2px solid #fff; }
+.tpl-blueprint .cf-job { color: #FED7AA; }
+.tpl-blueprint .cf-socials span { border-color: rgba(255, 255, 255, .7); }
+
+/* ----- 15. Glass Gradient ----- */
+.tpl-glass-gradient { background: linear-gradient(135deg, var(--card-bg), var(--card-accent)); }
+.tpl-glass-gradient::after { content: ""; position: absolute; right: -50px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: #F97316; z-index: 0; }
+.tpl-glass-gradient::before { content: ""; position: absolute; inset: 16px; border-radius: 20px; background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .45); z-index: 1; }
+.tpl-glass-gradient .cf-body { padding: 38px 48px; }
+.tpl-glass-gradient .cf-avatar { background: rgba(255, 255, 255, .25); border: 3px solid #fff; }
+.tpl-glass-gradient .cf-job { color: #FFEDD5; }
+.tpl-glass-gradient .cf-socials span { border-color: rgba(255, 255, 255, .8); }
+.tpl-glass-gradient .cf-qr { right: 44px; bottom: 40px; }
+
+/* ----- 16. Rainbow Line ----- */
+.tpl-rainbow-line::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 14px; background: linear-gradient(90deg, #2563EB 0%, #7C3AED 50%, #F97316 100%); }
+.tpl-rainbow-line::after { content: ""; position: absolute; right: -50px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: linear-gradient(135deg, #2563EB, #7C3AED 55%, #F97316); opacity: .16; }
+.tpl-rainbow-line .cf-body { padding-bottom: 38px; }
+.tpl-rainbow-line .cf-avatar { background: #fff; border: 3px solid var(--card-accent); color: var(--card-accent); }
+.tpl-rainbow-line .cf-qr { bottom: 38px; }
+
+/* ----- 17. Leaf Fresh ----- */
+.tpl-leaf-fresh::before { content: ""; position: absolute; right: -50px; top: -70px; width: 190px; height: 190px; border-radius: 100% 0 100% 0; background: var(--card-accent); }
+.tpl-leaf-fresh::after { content: ""; position: absolute; right: 60px; top: -105px; width: 140px; height: 140px; border-radius: 100% 0 100% 0; background: #7C3AED; opacity: .45; }
+.tpl-leaf-fresh .cf-id { max-width: 270px; flex: none; }
+.tpl-leaf-fresh .cf-avatar { border: 4px solid #fff; box-shadow: 0 3px 10px rgba(30, 58, 138, .2); }
+
+/* ----- 18-25. CUTE templates: soft colours, rounded shapes, a cartoon friend (decor.js) ----- */
+.cf-deco { position: absolute; left: 0; top: 0; width: 560px; height: 320px; z-index: 1; pointer-events: none; }
+.cf-card[class*="tpl-cute-"] .cf-id { max-width: 290px; flex: none; }
+.cf-card[class*="tpl-cute-"] .cf-desc { max-width: 330px; }
+.cf-card[class*="tpl-cute-"]::before { content: ""; position: absolute; inset: 10px; border: 2px dashed var(--card-accent); border-radius: 20px; opacity: .45; }
+.cf-card[class*="tpl-cute-"] .cf-avatar { border: 4px solid #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, .18); }
+.cf-card[class*="tpl-cute-"] .cf-name { font-weight: 600; }
+.cf-card[class*="tpl-cute-"] .cf-body { padding: 32px 40px 30px; }
+.cf-card[class*="tpl-cute-"] .cf-socials span { background: #fff; color: var(--card-text); border-radius: 999px; }
+.cf-card[class*="tpl-cute-"] .cf-qr { right: 36px; bottom: 32px; box-shadow: 0 3px 10px rgba(15, 23, 42, .15); border-radius: 12px; }
+.cf-card[class*="tpl-cute-"] .has-qr .cf-contact, .cf-card[class*="tpl-cute-"] .has-qr .cf-socials { margin-right: 108px; }
+.tpl-cute-moon { background: linear-gradient(160deg, var(--card-bg), #DDD6FE); }
+.tpl-cute-bear { background: linear-gradient(160deg, var(--card-bg), #DBEAFE); }
+.tpl-cute-capybara { background: linear-gradient(160deg, var(--card-bg), #FED7AA); }
+
+/* ----- QR code (bottom right) ----- */
+.cf-qr { position: absolute; right: 30px; bottom: 28px; z-index: 3; width: 84px; height: 84px; padding: 6px; border-radius: 8px; background: #fff; }
+.cf-qr img { display: block; width: 100%; height: 100%; }
+/* With a QR code the contact list becomes one column and stops before the QR */
+.cf-card .has-qr .cf-contact { grid-template-columns: 1fr; gap: 4px; margin-right: 104px; }
+.cf-card .has-qr .cf-socials { margin-right: 104px; }
+.has-qr .cf-desc { max-width: 78%; }
+
+/* The hidden box used while making a PDF (see pdf.js) */
+.pdf-stage { position: fixed; left: -10000px; top: 0; width: 560px; pointer-events: none; }
+.pdf-stage .cf-card { position: relative; }
+
+/* html2canvas cuts the bottom of text inside overflow:hidden boxes, so the PDF
+   version of the card does not clip text (the card itself still clips overflow). */
+.cf-card.is-export .cf-name,
+.cf-card.is-export .cf-job,
+.cf-card.is-export .cf-company,
+.cf-card.is-export .cf-desc,
+.cf-card.is-export .cf-contact span { overflow: visible; text-overflow: clip; max-height: none; }
+
+
+/* ===== More Business / Professional templates ===== */
+.tpl-exec-navy::before { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 100%; background: var(--card-accent); }
+.tpl-exec-navy::after { content: ""; position: absolute; right: -60px; top: -60px; width: 190px; height: 190px; border-radius: 50%; background: rgba(255, 255, 255, .06); }
+.tpl-exec-navy .cf-body { padding-left: 44px; }
+.tpl-exec-navy .cf-avatar { border: 3px solid var(--card-accent); }
+.tpl-exec-navy .cf-job { color: var(--card-accent); }
+
+.tpl-gold-luxury .cf-name { letter-spacing: .5px; }
+.tpl-gold-luxury::before { content: ""; position: absolute; inset: 12px; border: 1.5px solid var(--card-accent); border-radius: 4px; pointer-events: none; }
+.tpl-gold-luxury::after { content: ""; position: absolute; inset: 18px; border: 1px solid rgba(212, 168, 58, .4); border-radius: 2px; pointer-events: none; }
+.tpl-gold-luxury .cf-body { padding: 36px 42px; }
+.tpl-gold-luxury .cf-avatar { border: 2px solid var(--card-accent); }
+.tpl-gold-luxury .cf-job { color: var(--card-accent); }
+.tpl-gold-luxury .cf-socials span { border-color: var(--card-accent); }
+
+.tpl-corporate-teal::before { content: ""; position: absolute; right: 0; top: 0; width: 0; height: 0; border-style: solid; border-width: 0 150px 150px 0; border-color: transparent var(--card-accent) transparent transparent; }
+.tpl-corporate-teal::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 6px; background: var(--card-accent); }
+.tpl-corporate-teal .cf-body { padding-bottom: 30px; }
+.tpl-corporate-teal .cf-id { max-width: 300px; }
+
+.tpl-law-firm::before { content: ""; position: absolute; left: 26px; right: 26px; top: 20px; height: 4px; border-top: 2px solid var(--card-accent); border-bottom: 1px solid var(--card-accent); }
+.tpl-law-firm::after { content: ""; position: absolute; left: 26px; right: 26px; bottom: 20px; height: 4px; border-top: 1px solid var(--card-accent); border-bottom: 2px solid var(--card-accent); }
+.tpl-law-firm .cf-body { padding: 40px 40px 36px; }
+.tpl-law-firm .cf-avatar { border-radius: 4px; border: 2px solid var(--card-accent); }
+.tpl-law-firm .cf-job { color: var(--card-accent); }
+
+.tpl-tech-startup { background-image: radial-gradient(circle at 100% 0%, rgba(34, 211, 238, .25), transparent 45%), linear-gradient(135deg, #0F172A, #1E293B); }
+.tpl-tech-startup::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 5px; background: linear-gradient(90deg, var(--card-accent), #7C3AED); }
+.tpl-tech-startup .cf-body { padding-top: 34px; }
+.tpl-tech-startup .cf-avatar { border-radius: 14px; border: 2px solid var(--card-accent); }
+.tpl-tech-startup .cf-job { color: var(--card-accent); }
+
+.tpl-side-band::before { content: ""; position: absolute; right: 0; top: 0; width: 46px; height: 100%; background: var(--card-accent); }
+.tpl-side-band::after { content: ""; position: absolute; right: 46px; top: 0; width: 6px; height: 100%; background: #F97316; }
+.tpl-side-band .cf-body { padding-right: 88px; }
+.tpl-side-band .cf-qr { right: 70px; }
+.tpl-side-band .cf-id { max-width: 280px; }
+.tpl-side-band .cf-desc { max-width: 300px; }
+
+.tpl-diagonal-pro::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(135deg, var(--card-accent) 0 90px, transparent 90px), linear-gradient(-45deg, #F97316 0 70px, transparent 70px), linear-gradient(-45deg, var(--card-accent) 0 130px, transparent 130px); pointer-events: none; }
+.tpl-diagonal-pro .cf-body { padding: 34px 40px; }
+.tpl-diagonal-pro .cf-head { padding-left: 40px; }
+.tpl-diagonal-pro .cf-id { max-width: 280px; }
+
+.tpl-finance-green::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 10px; background: var(--card-accent); }
+.tpl-finance-green::after { content: ""; position: absolute; right: 0; bottom: 0; width: 160px; height: 8px; background: #F59E0B; }
+.tpl-finance-green .cf-body { padding-top: 38px; }
+.tpl-finance-green .cf-avatar { border-radius: 12px; }
+.tpl-finance-green .cf-job { color: var(--card-accent); }
+
+.tpl-gold-luxury .cf-qr { right: 34px; bottom: 32px; }
+
+
+/* ===== Front + back (flip) ===== */
+.card-frame.is-flippable { overflow: visible; perspective: 1400px; border-radius: 14px; }
+.card-flipper { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.4, .2, .2, 1); }
+.card-frame.is-flipped .card-flipper { transform: rotateY(180deg); }
+.card-face { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-face-back { transform: rotateY(180deg); }
+.card-frame.is-flippable { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .card-flipper { transition: none; } }
+
+.flip-btn {
+  position: absolute; right: 8px; bottom: 8px; z-index: 5; display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(15, 23, 42, .72); color: #fff; font: 600 12px/1 var(--font, inherit);
+  backdrop-filter: blur(4px); transition: background .2s;
+}
+.flip-btn:hover, .flip-btn:focus-visible { background: rgba(15, 23, 42, .92); }
+
+/* The back of the card */
+.cf-back::before { content: ""; position: absolute; right: -90px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255, 255, 255, .14); }
+.cf-back::after { content: ""; position: absolute; left: -70px; bottom: -90px; width: 220px; height: 220px; border-radius: 50%; background: rgba(0, 0, 0, .10); }
+.cf-back-body { position: relative; z-index: 2; height: 100%; padding: 26px 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.cf-back-qr { width: 112px; height: 112px; padding: 7px; margin-bottom: 8px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); }
+.cf-back-qr img { display: block; width: 100%; height: 100%; }
+.cf-back-name { font-size: 26px; font-weight: 700; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }
+.cf-back-company { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.cf-back-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 8px; font-size: 12px; opacity: .92; }
+.cf-card.is-export .cf-back-name, .cf-card.is-export .cf-back-links li { overflow: visible; }
