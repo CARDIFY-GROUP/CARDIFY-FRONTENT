@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Cards – CARDIFY</title>
+  <link rel="icon" type="image/png" href="../assets/icons/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Hanuman:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/card.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="my-cards">
+
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a class="logo" href="../index.html" aria-label="CARDIFY home">
+        <img class="logo-img" src="../assets/images/logo.png" alt="" width="48" height="46">
+        <span class="logo-text">CARD<b>IFY</b></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a class="nav-link" data-link="home" href="../index.html">Home</a></li>
+        <li><a class="nav-link" data-link="templates" href="templates.html">Templates</a></li>
+        <li><a class="nav-link" data-link="my-cards" href="my-cards.html">My Cards</a></li>
+        <li><a class="nav-link" data-link="about" href="../index.html#about">About</a></li>
+        <li class="nav-cta"><a class="btn btn-primary btn-sm" href="create-card.html">Create Card</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <header class="page-head page-head-row">
+      <div>
+        <span class="eyebrow">Dashboard</span>
+        <h1>My Cards</h1>
+        <p>Everything you saved in this browser.</p>
+      </div>
+      <a class="btn btn-primary" href="create-card.html">+ Create new card</a>
+    </header>
+
+    <div class="toolbar" id="toolbar" hidden>
+      <label class="search" for="searchInput">
+        <span class="sr-only">Search cards</span>
+        <input id="searchInput" type="search" placeholder="Search by name, job, company or email…" autocomplete="off">
+      </label>
+      <p class="count" id="cardCount" aria-live="polite"></p>
+    </div>
+
+    <p class="state-msg" id="loadingState">Loading your cards…</p>
+
+    <div class="state-box" id="errorState" hidden>
+      <h2>Something went wrong</h2>
+      <p>We could not load your cards.</p>
+      <button class="btn btn-primary" id="retryBtn" type="button">Try again</button>
+    </div>
+
+    <div class="state-box" id="emptyState" hidden>
+      <img src="../assets/images/mascots-card.jpg" alt="" width="1200" height="800">
+      <h2>No cards yet</h2>
+      <p>Create your first business card in a few minutes.</p>
+      <a class="btn btn-accent btn-lg" href="create-card.html">Create your first card</a>
+    </div>
+
+    <div class="state-box" id="noResults" hidden>
+      <h2>No matching cards</h2>
+      <p>Try a different search.</p>
+      <button class="btn btn-outline" id="clearSearch" type="button">Clear search</button>
+    </div>
+
+    <div class="saved-grid" id="cardsGrid"></div>
+  </main>
+
+  <dialog class="dialog" id="deleteDialog" aria-labelledby="deleteTitle">
+    <form method="dialog">
+      <h2 id="deleteTitle">Delete this card?</h2>
+      <p id="deleteText"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-outline" value="cancel">Cancel</button>
+        <button class="btn btn-danger" value="confirm">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo logo-light" href="../index.html"><img class="logo-img" src="../assets/images/logo.png" alt="" width="48" height="46"><span class="logo-text">CARD<b>IFY</b></span></a>
+        <p>Create your professional identity in minutes.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="../index.html">Home</a>
+        <a href="../pages/templates.html">Templates</a>
+        <a href="../pages/my-cards.html">My Cards</a>
+        <a href="../pages/create-card.html">Create Card</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">© <span id="year">2026</span> CARDIFY. A JavaScript course project.</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>
