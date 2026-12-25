@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CARDIFY – Business Card Generator</title>
+  <meta name="description" content="Create professional business cards in minutes. No design skills needed.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Hanuman:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/card.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="home">
+
+  <!-- ========== NAVIGATION ========== -->
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a class="logo" href="index.html" aria-label="CARDIFY home">
+        <img class="logo-img" src="assets/images/logo.png" alt="" width="48" height="46">
+        <span class="logo-text">CARD<b>IFY</b></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a class="nav-link" data-link="home" href="index.html">Home</a></li>
+        <li><a class="nav-link" data-link="templates" href="pages/templates.html">Templates</a></li>
+        <li><a class="nav-link" data-link="my-cards" href="pages/my-cards.html">My Cards</a></li>
+        <li><a class="nav-link" data-link="about" href="index.html#about">About</a></li>
+        <li class="nav-cta"><a class="btn btn-primary btn-sm" href="pages/create-card.html">Create Card</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== HERO ========== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <span class="badge">Free · No design skills needed</span>
+          <h1>Create Your Professional Identity in <span class="gradient-text">Minutes.</span></h1>
+          <p class="lead">
+            CARDIFY helps students, job seekers and professionals design beautiful business cards.
+            Fill in your details, pick a template, customise colours and fonts, and download a PDF.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="pages/create-card.html">Create Your Card</a>
+            <a class="btn btn-outline btn-lg" href="pages/templates.html">Explore Templates</a>
+          </div>
+          <ul class="hero-stats">
+            <li><strong>33</strong><span>Templates</span></li>
+            <li><strong>PDF</strong><span>Download</span></li>
+            <li><strong>Live</strong><span>Preview</span></li>
+          </ul>
+        </div>
+
+        <figure class="hero-visual" aria-label="CARDIFY mascot designing a business card">
+          <img src="assets/images/hero-capybara.jpg" alt="A friendly capybara wearing headphones holds up a business card next to a laptop" width="1200" height="675" fetchpriority="high">
+        </figure>
+      </div>
+    </section>
+
+    <!-- ========== TEMPLATE PREVIEWS ========== -->
+    <section class="section section-alt" id="examples">
+      <div class="container">
+        <header class="section-head">
+          <span class="eyebrow">Templates</span>
+          <h2>Pick a style that fits you</h2>
+          <p>Start from a design, then change its colours and fonts.</p>
+        </header>
+        <div class="grid grid-3" id="homeTemplates"></div>
+        <p class="center mt-lg"><a class="btn btn-secondary" href="pages/templates.html">See all templates →</a></p>
+      </div>
+    </section>
+
+    <!-- ========== FEATURES ========== -->
+    <section class="section" id="features">
+      <div class="container">
+        <header class="section-head">
+          <span class="eyebrow">Features</span>
+          <h2>Everything you need to make a great first impression</h2>
+        </header>
+        <div class="grid grid-3">
+          <article class="feature"><span class="feature-icon fi-blue">✎</span><h3>Easy form</h3><p>Enter your name, job title, contact details and social links in one simple form.</p></article>
+          <article class="feature"><span class="feature-icon fi-purple">✦</span><h3>Real-time preview</h3><p>See your card change instantly with every letter you type.</p></article>
+          <article class="feature"><span class="feature-icon fi-orange">▦</span><h3>Beautiful templates</h3><p>Choose a design, then adjust colours and fonts to match your brand.</p></article>
+          <article class="feature"><span class="feature-icon fi-blue">▣</span><h3>Photo or logo</h3><p>Upload a profile picture or company logo and preview it straight away.</p></article>
+          <article class="feature"><span class="feature-icon fi-purple">☰</span><h3>Manage your cards</h3><p>Save, edit and delete cards from your personal dashboard.</p></article>
+          <article class="feature"><span class="feature-icon fi-orange">⤓</span><h3>PDF download</h3><p>Export a print-ready PDF whenever you need it.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section class="section section-alt" id="how">
+      <div class="container">
+        <header class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps. That's it.</h2>
+        </header>
+        <ol class="steps">
+          <li class="step"><span class="step-num">1</span><h3>Enter your details</h3><p>Fill in the Create Card form with your information.</p></li>
+          <li class="step"><span class="step-num">2</span><h3>Choose &amp; customise</h3><p>Select a template and tune colours and fonts.</p></li>
+          <li class="step"><span class="step-num">3</span><h3>Save &amp; download</h3><p>Save the card to My Cards and download it as a PDF.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section class="section" id="about">
+      <div class="container about">
+        <figure class="about-img"><img src="assets/images/mascots-dark.jpg" alt="Three capybara mascots: one coding on a laptop, one wearing sunglasses, one holding a business card" width="1200" height="800" loading="lazy"></figure>
+        <div>
+          <span class="eyebrow">About</span>
+          <h2>Built by students, for everyone</h2>
+          <p>
+          CARDIFY is a student project built with plain HTML, CSS and modern JavaScript (ES6+).
+          It shows how a real application can be made without frameworks: modules, the DOM,
+          localStorage and the Fetch API, ready to connect to a Node.js and Express backend.
+        </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CALL TO ACTION ========== -->
+    <section class="cta">
+      <div class="container cta-in">
+        <h2>Ready to make your card?</h2>
+        <p>It takes less than five minutes.</p>
+        <a class="btn btn-accent btn-lg" href="pages/create-card.html">Create Your Card</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo logo-light" href="index.html"><img class="logo-img" src="assets/images/logo.png" alt="" width="48" height="46"><span class="logo-text">CARD<b>IFY</b></span></a>
+        <p>Create your professional identity in minutes.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="pages/templates.html">Templates</a>
+        <a href="pages/my-cards.html">My Cards</a>
+        <a href="pages/create-card.html">Create Card</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">© <span id="year">2026</span> CARDIFY. A JavaScript course project.</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
