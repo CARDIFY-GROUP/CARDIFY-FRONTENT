@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ការកំណត់ទំព័រ៖ អក្សរ, ទំហំលើទូរស័ព្ទ, ចំណងជើង -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Card – CARDIFY</title>
+  <link rel="icon" type="image/png" href="../assets/icons/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- font ពី Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Hanuman:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <!-- CSS របស់យើង៖ style រួម, card, អេក្រង់តូច -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/card.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<!-- data-page ប្រាប់ JavaScript ថាកំពុងនៅទំព័រណា -->
+<body data-page="create-card">
+
+  <!-- ========== MENU ខាងលើ ========== -->
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a class="logo" href="../index.html" aria-label="CARDIFY home">
+        <img class="logo-img" src="../assets/images/logo.png" alt="" width="48" height="46">
+        <span class="logo-text">CARD<b>IFY</b></span>
+      </a>
+      <!-- ប៊ូតុង ☰ បង្ហាញតែលើទូរស័ព្ទ -->
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a class="nav-link" data-link="home" href="../index.html">Home</a></li>
+        <li><a class="nav-link" data-link="templates" href="templates.html">Templates</a></li>
+        <li><a class="nav-link" data-link="my-cards" href="my-cards.html">My Cards</a></li>
+        <li><a class="nav-link" data-link="about" href="../index.html#about">About</a></li>
+        <li class="nav-cta"><a class="btn btn-sm" data-link="create-card" href="create-card.html">Create Card</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ========== ខ្លឹមសារ៖ form (ឆ្វេង) + preview (ស្ដាំ) ========== -->
+  <main class="container create-layout">
+    <header class="page-head">
+      <span class="eyebrow">Step by step</span>
+      <h1 id="pageTitle">Create your card</h1>
+      <p>Fill in the form. Your card updates live on the right.</p>
+      <p class="template-line">Template: <strong id="templateName"></strong> · <a class="link" id="changeTemplate" href="templates.html">Change</a></p>
+    </header>
+
+    <div class="create-grid">
+      <!-- novalidate = មិនប្រើការពិនិត្យរបស់ browser (យើងពិនិត្យក្នុង validation.js) -->
+      <form id="cardForm" class="form-panel" novalidate>
+
+        <fieldset>
+          <!-- ផ្នែក 1៖ ព័ត៌មានផ្ទាល់ខ្លួន (JavaScript អានតាម name="...") -->
+          <legend>1. Your details</legend>
+          <div class="form-grid">
+            <div class="form-field span-2">
+              <label for="fullName">Full name <span class="req" aria-hidden="true">*</span></label>
+              <input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="e.g. Dara Sok" maxlength="50" required aria-describedby="err-fullName">
+              <p class="field-error" id="err-fullName" data-error-for="fullName" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="jobTitle">Job title</label>
+              <input id="jobTitle" name="jobTitle" type="text" placeholder="e.g. Software Engineer" maxlength="60" autocomplete="organization-title" aria-describedby="err-jobTitle">
+              <p class="field-error" id="err-jobTitle" data-error-for="jobTitle" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="company">Company / Organization</label>
+              <input id="company" name="company" type="text" placeholder="e.g. TechCorp" maxlength="60" autocomplete="organization" aria-describedby="err-company">
+              <p class="field-error" id="err-company" data-error-for="company" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" aria-describedby="err-email">
+              <p class="field-error" id="err-email" data-error-for="email" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" placeholder="+855 12 345 678" autocomplete="tel" aria-describedby="err-phone">
+              <p class="field-error" id="err-phone" data-error-for="phone" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" placeholder="www.company.com" autocomplete="url" aria-describedby="err-website">
+              <p class="field-error" id="err-website" data-error-for="website" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="address">Address</label>
+              <input id="address" name="address" type="text" placeholder="City, Country" maxlength="80" autocomplete="street-address" aria-describedby="err-address">
+              <p class="field-error" id="err-address" data-error-for="address" role="alert"></p>
+            </div>
+            <div class="form-field span-2">
+              <label for="description">Short description</label>
+              <textarea id="description" name="description" rows="4" maxlength="600" placeholder="A few sentences about you" aria-describedby="descCount err-description"></textarea>
+              <small class="hint" id="descCount">0 / 50 words</small>
+              <p class="field-error" id="err-description" data-error-for="description" role="alert"></p>
+            </div>
+            <div class="form-field span-2">
+              <label for="socials">Social media links</label>
+              <textarea id="socials" name="socials" rows="3" placeholder="linkedin.com/in/you&#10;@yourname" aria-describedby="err-socials"></textarea>
+              <small class="hint">One per line, e.g. linkedin.com/in/you or @yourname (max 5).</small>
+              <p class="field-error" id="err-socials" data-error-for="socials" role="alert"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <!-- ផ្នែក 2៖ រូបថត ឬ logo -->
+          <legend>2. Profile picture or logo</legend>
+          <div class="photo-row">
+            <img id="photoThumb" class="photo-thumb" alt="Your uploaded picture" hidden>
+            <div>
+              <label class="btn btn-outline btn-sm file-btn" for="photoInput">Upload image</label>
+              <input id="photoInput" type="file" accept="image/*" hidden>
+              <button class="btn btn-outline btn-sm" id="removePhoto" type="button" hidden>Remove</button>
+              <p class="hint">PNG, JPG or SVG, up to 3 MB. It is resized automatically.</p>
+              <p class="field-error" id="photoError" role="alert"></p>
+            </div>
+          </div>
+          <div class="form-field photo-option">
+            <span class="field-label" id="photoShapeLabel">Picture shape</span>
+            <div class="corner-options" role="radiogroup" aria-labelledby="photoShapeLabel">
+                <label class="corner-option"><input type="radio" name="photoShape" value="circle"><span class="shape-icon is-circle"></span>Circle</label>
+                <label class="corner-option"><input type="radio" name="photoShape" value="rounded"><span class="shape-icon is-rounded"></span>Rounded</label>
+                <label class="corner-option"><input type="radio" name="photoShape" value="square"><span class="shape-icon"></span>Square</label>
+            </div>
+          </div>
+          <div class="form-field photo-option">
+            <span class="field-label" id="photoFitLabel">Picture size</span>
+            <div class="corner-options" role="radiogroup" aria-labelledby="photoFitLabel">
+                <label class="corner-option"><input type="radio" name="photoFit" value="whole">Show whole picture</label>
+                <label class="corner-option"><input type="radio" name="photoFit" value="fill">Fill the shape (edges are cut)</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <!-- ផ្នែក 3៖ QR code -->
+          <legend>3. QR code</legend>
+          <label class="check-row">
+            <input type="checkbox" name="qrEnabled" id="qrEnabled">
+            <span>Show a QR code on the card</span>
+          </label>
+          <div id="qrOptions" class="form-grid" hidden>
+            <div class="form-field">
+              <label for="qrSource">QR code opens</label>
+              <select id="qrSource" name="qrSource">
+                <option value="website">My website</option>
+                <option value="social">My first social link</option>
+                <option value="custom">A custom link</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="qrColor">QR colour</label>
+              <select id="qrColor" name="qrColor">
+                <option value="#0F172A">Dark</option>
+                <option value="#2563EB">Blue</option>
+                <option value="#7C3AED">Purple</option>
+              </select>
+            </div>
+            <div class="form-field span-2" id="qrCustomField" hidden>
+              <label for="qrCustom">Custom link</label>
+              <input id="qrCustom" name="qrCustom" type="text" placeholder="www.company.com/about">
+            </div>
+            <p class="hint span-2">Opens: <strong id="qrLinkText">No link yet</strong></p>
+          </div>
+          <p class="field-error" data-error-for="qrLink" role="alert"></p>
+        </fieldset>
+
+        <fieldset>
+          <!-- ផ្នែក 4៖ ពណ៌, font, ជ្រុង -->
+          <legend>4. Colours, font &amp; corners</legend>
+          <div class="form-grid">
+            <div class="form-field color-field">
+              <label for="bgColor">Background</label>
+              <input id="bgColor" name="bgColor" type="color">
+            </div>
+            <div class="form-field color-field">
+              <label for="textColor">Text</label>
+              <input id="textColor" name="textColor" type="color">
+            </div>
+            <div class="form-field color-field">
+              <label for="accentColor">Accent</label>
+              <input id="accentColor" name="accentColor" type="color">
+            </div>
+            <div class="form-field">
+              <label for="fontFamily">Font</label>
+              <select id="fontFamily" name="fontFamily"></select>
+            </div>
+            <div class="form-field span-2">
+              <span class="field-label" id="cornersLabel">Card corners</span>
+              <div class="corner-options" role="radiogroup" aria-labelledby="cornersLabel">
+                <label class="corner-option"><input type="radio" name="corners" value="rounded"><span class="corner-icon is-rounded"></span>Rounded</label>
+                <label class="corner-option"><input type="radio" name="corners" value="square"><span class="corner-icon"></span>Square</label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- ប៊ូតុង Save, PDF, Clear -->
+        <div class="form-actions">
+          <button class="btn btn-primary btn-lg" id="saveBtn" type="submit">Save card</button>
+          <button class="btn btn-secondary btn-lg" id="pdfBtn" type="button">Download PDF</button>
+          <button class="btn btn-outline btn-lg" id="resetBtn" type="button">Clear</button>
+        </div>
+      </form>
+
+      <!-- preview ផ្ទាល់ (create-page.js គូរចូលក្នុង #livePreview) -->
+      <aside class="preview-panel" aria-label="Live preview">
+        <div class="preview-sticky">
+          <div class="preview-title"><span class="live-dot"></span>Live preview</div>
+          <div id="livePreview" class="preview-box"></div>
+          <p class="hint center">Actual size: 3.5 × 2 inches</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ========== FOOTER (ផ្នែកខាងក្រោម) ========== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo logo-light" href="../index.html"><img class="logo-img" src="../assets/images/logo.png" alt="" width="48" height="46"><span class="logo-text">CARD<b>IFY</b></span></a>
+        <p>Create your professional identity in minutes.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="../index.html">Home</a>
+        <a href="../pages/templates.html">Templates</a>
+        <a href="../pages/my-cards.html">My Cards</a>
+        <a href="../pages/create-card.html">Create Card</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">© <span id="year">2026</span> CARDIFY. A JavaScript course project.</div>
+  </footer>
+
+  <!-- JavaScript៖ លំដាប់សំខាន់ file ដែលត្រូវគេប្រើ ត្រូវនៅមុន -->
+  <script src="../js/vendor/modern-screenshot.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/qr.js"></script>
+  <script src="../js/decor.js"></script>
+  <script src="../js/fit.js"></script>
+  <script src="../js/preview.js"></script>
+  <script src="../js/templates.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/card.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/pdf.js"></script>
+  <script src="../js/create-page.js"></script>
+</body>
+</html>
