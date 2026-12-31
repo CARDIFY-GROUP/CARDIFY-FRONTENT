@@ -110,9 +110,23 @@ function deleteUser(email) {
   writeJSON(localStorage, USERS_KEY, remaining);
 }
 
+// រក្សាព័ត៌មាន user ដែល backend បានពិនិត្យរួច (មិនរក្សា password ទេ)
+function startBackendSession(user) {
+  const email = user.email.toLowerCase();
+  const users = getUsers().filter(function (item) { return item.email !== email; });
+  users.push({ name: user.name, email: email, role: "user" });
+  writeJSON(localStorage, USERS_KEY, users);
+  localStorage.setItem(SESSION_KEY, email);
+}
+
 // បង្កើតគណនីថ្មី
 async function registerUser(name, email, password) {
   const cleanEmail = email.trim().toLowerCase();
+
+  if (USE_BACKEND) {
+    startBackendSession(await apiAuth("register", { name: name.trim(), email: cleanEmail, password: password }));
+    return;
+  }
 
   if (findUser(cleanEmail)) {
     throw new Error("This email already has an account. Please log in.");
@@ -129,6 +143,12 @@ async function registerUser(name, email, password) {
 }
 
 async function loginUser(email, password, role) {
+  // User ពិនិត្យនៅ backend ។ Admin (demo) នៅពិនិត្យក្នុង browser ដដែល
+  if (USE_BACKEND && role === "user") {
+    startBackendSession(await apiAuth("login", { email: email.trim().toLowerCase(), password: password }));
+    return;
+  }
+
   const user = findUser(email.trim().toLowerCase());
 
   // ប្រើសារ error តែមួយ ដើម្បីកុំអោយគេដឹងថា email ណាមានក្នុងប្រព័ន្ធ
@@ -150,5 +170,6 @@ async function loginUser(email, password, role) {
 
 function logoutUser() {
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem("cardify:token");
   sessionStorage.removeItem("cardify:draft");
 }
