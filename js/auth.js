@@ -128,7 +128,7 @@ async function registerUser(name, email, password) {
   localStorage.setItem(SESSION_KEY, cleanEmail);   // login អោយតែម្ដង
 }
 
-async function loginUser(email, password, role) {
+async function loginUser(email, password)  {
   const user = findUser(email.trim().toLowerCase());
 
   // ប្រើសារ error តែមួយ ដើម្បីកុំអោយគេដឹងថា email ណាមានក្នុងប្រព័ន្ធ
@@ -138,12 +138,6 @@ async function loginUser(email, password, role) {
   const passwordHash = await hashPassword(password, user.salt);
   if (passwordHash !== user.passwordHash) throw new Error(errorMessage);
 
-  // ពិនិត្យថា User / Admin ដែលបានរើស ត្រូវនឹងគណនី
-  const accountRole = user.role || "user";
-  if (role !== accountRole) {
-    const correctRole = accountRole === "admin" ? "Admin" : "User";
-    throw new Error("This is not the right choice for this account. Please choose " + correctRole + ".");
-  }
 
   localStorage.setItem(SESSION_KEY, user.email);
 }

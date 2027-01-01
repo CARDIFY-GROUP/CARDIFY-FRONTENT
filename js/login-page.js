@@ -33,11 +33,7 @@ function setMode(newMode) {
     element.hidden = !isRegister;
   }
 
-  // ជម្រើស User / Admin បង្ហាញតែពេល login (register បានតែ User)
-  for (const element of form.querySelectorAll("[data-login-only]")) {
-    element.hidden = isRegister;
-  }
-
+  
   // ដាក់ពណ៌លើប៊ូតុងដែលបានរើស
   for (const button of document.querySelectorAll("[data-mode]")) {
     const isSelected = button.dataset.mode === mode;
@@ -104,7 +100,7 @@ async function handleAuthSubmit(event) {
   const email = form.elements["email"].value;
   const password = form.elements["password"].value;
   const confirm = form.elements["confirm"].value;
-  const role = form.elements["role"].value;   // "user" ឬ "admin"
+
 
   if (!validateAuthForm(name, email, password, confirm)) return;
 
@@ -114,7 +110,7 @@ async function handleAuthSubmit(event) {
     if (mode === "register") {
       await registerUser(name, email, password);
     } else {
-      await loginUser(email, password, role);
+      await loginUser(email, password);
     }
     window.location.replace("templates.html");   // login រួច -> Templates
   } catch (error) {

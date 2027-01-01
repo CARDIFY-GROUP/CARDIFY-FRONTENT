@@ -55,14 +55,7 @@
 
       <!-- data-register-only = បង្ហាញតែពេលបង្កើតគណនី -->
       <form id="authForm" class="form-panel" novalidate>
-        <!-- សួរថា login ជា User ឬ Admin (data-login-only = បង្ហាញតែពេល login) -->
-        <div class="form-field" data-login-only>
-          <span class="field-label" id="roleLabel">Log in as</span>
-          <div class="corner-options" role="radiogroup" aria-labelledby="roleLabel">
-            <label class="corner-option"><input type="radio" name="role" value="user" checked>User</label>
-            <label class="corner-option"><input type="radio" name="role" value="admin">Admin</label>
-          </div>
-        </div>
+        
         <div class="form-field" data-register-only hidden>
           <label for="name">Name</label>
           <input id="name" name="name" type="text" autocomplete="name" maxlength="50" placeholder="e.g. Dara Sok">
