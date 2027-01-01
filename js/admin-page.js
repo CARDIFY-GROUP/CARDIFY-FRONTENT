@@ -32,14 +32,17 @@ function getMostUsedTemplate(cards) {
   }
 
   const template = getTemplateById(bestId);
-  if (template) return template.name;
-  return "–";
+ if (template) return { name: template.name, count: counts[bestId] };
+ return null;
 }
 
 function showStats(users, cards) {
   document.getElementById("statUsers").textContent = users.length;
   document.getElementById("statCards").textContent = cards.length;
-  document.getElementById("statTemplate").textContent = getMostUsedTemplate(cards);
+  const mostUsed = getMostUsedTemplate(cards);
+ document.getElementById("statTemplate").textContent = mostUsed ? mostUsed.name : "–";
+ document.getElementById("statTemplateCount").textContent =
+  mostUsed ? "Used by " + mostUsed.count + (mostUsed.count === 1 ? " card" : " cards") : "";
 }
 
 function showUsers(users, cards) {
