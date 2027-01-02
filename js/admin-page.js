@@ -1,27 +1,36 @@
 // =====================================================
 // admin-page.js – ទំព័រ Admin៖ មើលចំនួនសរុប, គ្រប់គ្រង template, user និង card
 //
-// ចំណាំ៖ ទំព័រនេះអានពី localStorage ដូច្នេះឃើញតែទិន្នន័យក្នុង browser នេះ
-// ពេលមាន Backend ត្រូវប្ដូរទៅហៅ API ហើយ server ត្រូវពិនិត្យសិទ្ធិ admin
+// ប្រើ Backend API ពេល CARDIFY_USE_BACKEND = true
+// និងប្រើ localStorage ពេលដំណើរការជា Demo mode
 // =====================================================
 
+const adminUsesBackend = window.USE_BACKEND === true;
 const userRows = document.getElementById("userRows");
 const grid = document.getElementById("cardsGrid");
 const searchInput = document.getElementById("searchInput");
 const deleteDialog = document.getElementById("deleteDialog");
+const templateForm = document.getElementById("templateForm");
+
+let adminUsers = [];
+let adminCards = [];
 
 // រាប់ card របស់ user ម្នាក់
-function countCardsOf(email, cards) {
+function countCardsOf(user, cards) {
   let total = 0;
   for (const card of cards) {
-    if (card.ownerEmail === email) total++;
+    if (adminUsesBackend && user.id !== undefined && card.ownerId !== undefined) {
+      if (String(card.ownerId) === String(user.id)) total++;
+    } else if (card.ownerEmail === user.email) {
+      total++;
+    }
   }
   return total;
 }
 
 // រក template ដែលគេប្រើច្រើនជាងគេ
 function getMostUsedTemplate(cards) {
-  const counts = {};   // ឧ. { "cute-bear": 2 }
+  const counts = {};
   let bestId = "";
 
   for (const card of cards) {
@@ -32,17 +41,17 @@ function getMostUsedTemplate(cards) {
   }
 
   const template = getTemplateById(bestId);
- if (template) return { name: template.name, count: counts[bestId] };
- return null;
+  if (template) return { name: template.name, count: counts[bestId] };
+  return null;
 }
 
 function showStats(users, cards) {
   document.getElementById("statUsers").textContent = users.length;
   document.getElementById("statCards").textContent = cards.length;
   const mostUsed = getMostUsedTemplate(cards);
- document.getElementById("statTemplate").textContent = mostUsed ? mostUsed.name : "–";
- document.getElementById("statTemplateCount").textContent =
-  mostUsed ? "Used by " + mostUsed.count + (mostUsed.count === 1 ? " card" : " cards") : "";
+  document.getElementById("statTemplate").textContent = mostUsed ? mostUsed.name : "–";
+  document.getElementById("statTemplateCount").textContent =
+    mostUsed ? "Used by " + mostUsed.count + (mostUsed.count === 1 ? " card" : " cards") : "";
 }
 
 function showUsers(users, cards) {
@@ -50,21 +59,25 @@ function showUsers(users, cards) {
 
   for (const user of users) {
     const role = user.role || "user";
+    const userKey = adminUsesBackend ? String(user.id) : user.email;
 
     // មិនអនុញ្ញាតអោយលុប admin
     let action = "–";
     if (role !== "admin") {
-      action = `<button type="button" class="btn btn-outline btn-sm btn-danger-text" data-delete-user="${escapeHtml(user.email)}">Delete</button>`;
+      action = `<button type="button" class="btn btn-outline btn-sm btn-danger-text" data-delete-user="${escapeHtml(userKey)}" data-user-email="${escapeHtml(user.email)}">Delete</button>`;
     }
 
     html += `
       <tr>
-        <td>${escapeHtml(user.name)}</td>
+        <td>${escapeHtml(user.name || "–")}</td>
         <td>${escapeHtml(user.email)}</td>
         <td>${escapeHtml(role)}</td>
-        <td>${countCardsOf(user.email, cards)}</td>
+        <td>${countCardsOf(user, cards)}</td>
         <td>${action}</td>
       </tr>`;
+  }
+  if (users.length === 0) {
+    html = '<tr><td colspan="5">No users found.</td></tr>';
   }
   userRows.innerHTML = html;
 }
@@ -74,7 +87,6 @@ function showCards(cards) {
   let html = "";
 
   for (const card of visible) {
-
     html += `
       <article class="saved-card">
         ${renderCardHTML(card, { flip: true })}
@@ -97,14 +109,30 @@ function showCards(cards) {
   observeFrames(grid);
 }
 
-// គូរទំព័រទាំងមូលឡើងវិញ
-function renderAdmin() {
-  const users = getUsers();
-  const cards = storageGetCards();   // card របស់គ្រប់គ្នា
+// ផ្ទុកទិន្នន័យ (ពី Backend ឬ localStorage) ហើយគូរទំព័រឡើងវិញ
+async function renderAdmin() {
+  try {
+    if (adminUsesBackend) {
+      const [users, cards] = await Promise.all([
+        apiAdminGetUsers(),
+        apiAdminGetCards()
+      ]);
+      adminUsers = users;
+      adminCards = cards;
+    } else {
+      adminUsers = getUsers();
+      adminCards = storageGetCards();
+    }
 
-  showStats(users, cards);
-  showUsers(users, cards);
-  showCards(cards);
+    showStats(adminUsers, adminCards);
+    showUsers(adminUsers, adminCards);
+    showCards(adminCards);
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "Could not load admin data.", "error");
+    userRows.innerHTML = '<tr><td colspan="5">Could not load users.</td></tr>';
+    grid.innerHTML = "<p>Could not load cards.</p>";
+  }
 }
 
 // បើកប្រអប់ "Are you sure?" ហើយហៅ onConfirm បើចុច Delete
@@ -112,19 +140,22 @@ function askToDelete(message, onConfirm) {
   document.getElementById("deleteText").textContent = message;
   deleteDialog.returnValue = "cancel";
 
-  deleteDialog.addEventListener("close", function () {
-    if (deleteDialog.returnValue === "confirm") {
-      onConfirm();
-      renderAdmin();
+  deleteDialog.addEventListener("close", async function () {
+    if (deleteDialog.returnValue !== "confirm") return;
+    try {
+      await onConfirm();
+      await renderAdmin();
       showToast("Deleted.", "success");
+    } catch (error) {
+      showToast(error.message || "Could not delete.", "error");
     }
   }, { once: true });
 
   deleteDialog.showModal();
 }
 
-// លុប user និង card របស់គាត់
-function removeUserAndCards(email) {
+// លុប user និង card របស់គាត់ (localStorage mode)
+function removeUserAndCardsLocal(email) {
   for (const card of storageGetCards()) {
     if (card.ownerEmail === email) storageDeleteCard(card.id);
   }
@@ -135,9 +166,14 @@ function handleUserClick(event) {
   const button = event.target.closest("[data-delete-user]");
   if (!button) return;
 
-  const email = button.dataset.deleteUser;
-  askToDelete("Delete the user " + email + " and all their cards?", function () {
-    removeUserAndCards(email);
+  const targetKey = button.dataset.deleteUser;
+  const email = button.dataset.userEmail || targetKey;
+  askToDelete("Delete the user " + email + " and all their cards?", async function () {
+    if (adminUsesBackend) {
+      await apiAdminDeleteUser(targetKey);
+    } else {
+      removeUserAndCardsLocal(targetKey);
+    }
   });
 }
 
@@ -146,8 +182,12 @@ function handleCardClick(event) {
   if (!button) return;
 
   const id = button.dataset.deleteCard;
-  askToDelete("This card will be permanently deleted.", function () {
-    storageDeleteCard(id);
+  askToDelete("This card will be permanently deleted.", async function () {
+    if (adminUsesBackend) {
+      await apiAdminDeleteCard(id);
+    } else {
+      storageDeleteCard(id);
+    }
   });
 }
 
@@ -161,9 +201,6 @@ function fillSelect(select, items) {
 
 /* ---------- form បន្ថែម template ---------- */
 
-const templateForm = document.getElementById("templateForm");
-
-// អាន form ទៅជា object template
 function readTemplateForm() {
   const fields = templateForm.elements;
   return {
@@ -187,7 +224,6 @@ function previewTemplate() {
   observeFrames(preview);
 }
 
-// បញ្ជី template ដែល admin បានបន្ថែម
 function showTemplateList() {
   let html = "";
   for (const template of getCustomTemplates()) {
@@ -249,15 +285,27 @@ function initForms() {
   templateForm.addEventListener("submit", handleTemplateSubmit);
   document.getElementById("templateList").addEventListener("click", handleTemplateDelete);
 
+  if (adminUsesBackend) {
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = "Custom templates are saved in this browser only and are not yet stored on the server.";
+    templateForm.insertBefore(note, templateForm.firstChild);
+  }
+
   previewTemplate();
   showTemplateList();
 }
 
 function initAdminPage() {
+  const subtitle = document.getElementById("adminSubtitle");
+  if (subtitle && !adminUsesBackend) {
+    subtitle.textContent = "Demo mode: managing users and cards saved in this browser.";
+  }
+
   userRows.addEventListener("click", handleUserClick);
   grid.addEventListener("click", handleCardClick);
   searchInput.addEventListener("input", function () {
-    showCards(storageGetCards());
+    showCards(adminCards);
   });
   initForms();
   renderAdmin();

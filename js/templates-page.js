@@ -77,8 +77,10 @@ function handleGalleryClick(event) {
   if (!button) return;
 
   selectedId = button.dataset.templateId;
+  const template = getTemplateById(selectedId);
+  if (!template) return;
   saveSelectedTemplateId(selectedId);
-  selectedName.textContent = getTemplateById(selectedId).name;
+  selectedName.textContent = template.name;
   highlightSelected();
 }
 

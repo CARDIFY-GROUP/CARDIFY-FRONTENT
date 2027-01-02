@@ -119,3 +119,74 @@ test('configured local demo admin email gets admin-only UI role', async () => {
   const users = JSON.parse(context.localStorage.getItem('cardify:users'));
   assert.equal(users[0].role, 'admin');
 });
+
+test('card customization round-trips through backend style_json without user_id', () => {
+  const context = createApiContext('https://api.example.com');
+  const payload = vm.runInContext(
+    `toBackendCard({
+      user_id: 99,
+      templateId: "modern-minimal",
+      layout: "split-modern",
+      fullName: "Sokha",
+      colors: { background: "#111111", text: "#FFFFFF", accent: "#F97316" },
+      fontFamily: "Kantumruy Pro",
+      corners: "square",
+      photoShape: "circle",
+      photoFit: "fill",
+      qr: { enabled: true, source: "custom", custom: "https://example.com", color: "#2563EB" }
+    })`,
+    context
+  );
+  assert.equal(payload.user_id, undefined);
+  assert.equal(payload.qr_code, 'https://example.com');
+
+  const restored = vm.runInContext(
+    `toFrontendCard(${JSON.stringify({
+      id: 7,
+      user_id: 3,
+      owner_email: 'owner@example.com',
+      template: payload.template,
+      fullname: payload.fullname,
+      qr_code: payload.qr_code,
+      style_json: payload.style_json
+    })})`,
+    context
+  );
+  assert.equal(restored.ownerEmail, 'owner@example.com');
+  assert.equal(restored.layout, 'split-modern');
+  assert.equal(restored.colors.background, '#111111');
+  assert.equal(restored.colors.accent, '#F97316');
+  assert.equal(restored.fontFamily, 'Kantumruy Pro');
+  assert.equal(restored.corners, 'square');
+  assert.equal(restored.photoShape, 'circle');
+  assert.equal(restored.photoFit, 'fill');
+  assert.equal(restored.qr.enabled, true);
+  assert.equal(restored.qr.source, 'custom');
+  assert.equal(restored.qr.custom, 'https://example.com');
+  assert.equal(restored.qr.color, '#2563EB');
+});
+
+test('all HTML pages load config.js and api.js before auth.js and common.js', () => {
+  const root = path.join(__dirname, '..');
+  const pages = [
+    'index.html',
+    'pages/login.html',
+    'pages/templates.html',
+    'pages/create-card.html',
+    'pages/my-cards.html',
+    'pages/admin.html'
+  ];
+
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const configIdx = html.indexOf('config/config.js');
+    const apiIdx = html.indexOf('js/api.js');
+    const authIdx = html.indexOf('js/auth.js');
+    const commonIdx = html.indexOf('js/common.js');
+
+    assert.ok(configIdx > -1 && apiIdx > -1 && authIdx > -1 && commonIdx > -1, `${page} missing core scripts`);
+    assert.ok(configIdx < apiIdx, `${page}: config.js must load before api.js`);
+    assert.ok(apiIdx < authIdx, `${page}: api.js must load before auth.js`);
+    assert.ok(authIdx < commonIdx, `${page}: auth.js must load before common.js`);
+  }
+});
