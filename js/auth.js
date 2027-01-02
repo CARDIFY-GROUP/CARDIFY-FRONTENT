@@ -133,65 +133,22 @@ function startBackendSession(user) {
 
 // បង្កើតគណនីថ្មី
 async function registerUser(name, email, password) {
-  const response = await fetch("http://localhost:4000/api/auth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      password: password
-    })
+  const result = await apiAuth("register", {
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    password: password
   });
-
-  let result;
-  try {
-    result = await response.json();
-  } catch (error) {
-    throw new Error("The registration server returned an invalid response.");
-  }
-
-  if (!response.ok) {
-    throw new Error(result.message || "Could not create the account.");
-  }
-  if (!result.accessToken) {
-    throw new Error("The registration response did not contain an access token.");
-  }
-  if (!result.data || !result.data.email) {
-    throw new Error("The registration response did not contain user data.");
-  }
-
-  localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken);
-  writeJSON(localStorage, BACKEND_SESSION_KEY, result.data);
-  localStorage.setItem(SESSION_KEY, result.data.email);
+  writeJSON(localStorage, BACKEND_SESSION_KEY, result);
+  localStorage.setItem(SESSION_KEY, result.email);
 }
 
 async function loginUser(email, password)  {
-  const response = await fetch("http://localhost:4000/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim().toLowerCase(), password: password })
+  const result = await apiAuth("login", {
+    email: email.trim().toLowerCase(),
+    password: password
   });
-
-  let result;
-  try {
-    result = await response.json();
-  } catch (error) {
-    throw new Error("The login server returned an invalid response.");
-  }
-
-  if (!response.ok) {
-    throw new Error(result.message || "Wrong email or password.");
-  }
-  if (!result.accessToken) {
-    throw new Error("The login response did not contain an access token.");
-  }
-  if (!result.data || !result.data.email) {
-    throw new Error("The login response did not contain user data.");
-  }
-
-  localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken);
-  writeJSON(localStorage, BACKEND_SESSION_KEY, result.data);
-  localStorage.setItem(SESSION_KEY, result.data.email);
+  writeJSON(localStorage, BACKEND_SESSION_KEY, result);
+  localStorage.setItem(SESSION_KEY, result.email);
 }
 
 function logoutUser() {

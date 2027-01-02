@@ -5,7 +5,8 @@
 // =====================================================
 
 window.USE_BACKEND = true;
-const API_BASE_URL = "http://localhost:4000/api";
+const API_BASE_URL =
+  (window.CARDIFY_API_URL || "http://localhost:4000").replace(/\/$/, "") + "/api";
 const ACCESS_TOKEN_KEY = "cardify:accessToken";
 
 function toFrontendCard(card) {

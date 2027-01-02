@@ -81,6 +81,12 @@ If your team adds a build tool or development server, document its exact command
 
 The frontend communicates with the backend through API requests.
 
+Set the deployed backend URL in `config/config.js`:
+
+```js
+window.CARDIFY_API_URL = 'https://your-api.example.com';
+```
+
 For example, the frontend may send a request to the backend to:
 - Create a business card.
 - Get a user's cards.
