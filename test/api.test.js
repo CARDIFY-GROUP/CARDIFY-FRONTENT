@@ -8,6 +8,10 @@ const apiSource = fs.readFileSync(
   path.join(__dirname, '..', 'js', 'api.js'),
   'utf8'
 );
+const authSource = fs.readFileSync(
+  path.join(__dirname, '..', 'js', 'auth.js'),
+  'utf8'
+);
 
 function createApiContext(apiUrl) {
   const context = {
@@ -35,4 +39,10 @@ test('backend card social links become trimmed individual links', () => {
     context
   );
   assert.deepEqual(Array.from(card.socials), ['https://one.example', '@second']);
+});
+
+test('auth script loads after API script without a global binding collision', () => {
+  const context = createApiContext('https://api.example.com');
+  vm.runInContext(authSource, context);
+  assert.equal(vm.runInContext('typeof getCurrentUser', context), 'function');
 });

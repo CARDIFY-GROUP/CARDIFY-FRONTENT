@@ -10,7 +10,7 @@
 const USERS_KEY = "cardify:users";
 const SESSION_KEY = "cardify:session";   // email របស់អ្នកដែលកំពុង login
 const BACKEND_SESSION_KEY = "cardify:backendUser";
-const ACCESS_TOKEN_KEY = "cardify:accessToken";
+const AUTH_ACCESS_TOKEN_KEY = "cardify:accessToken";
 
 function getUsers() {
   const users = readJSON(localStorage, USERS_KEY, []);
@@ -85,6 +85,6 @@ async function loginUser(email, password)  {
 function logoutUser() {
   localStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(BACKEND_SESSION_KEY);
-  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(AUTH_ACCESS_TOKEN_KEY);
   sessionStorage.removeItem("cardify:draft");
 }
