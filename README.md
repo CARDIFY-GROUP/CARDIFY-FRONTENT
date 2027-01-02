@@ -73,7 +73,13 @@ Open the project folder in your code editor, such as VS Code.
 
 ### 3. Run the frontend
 
-Open `index.html` in your browser, or use the development method selected by your team.
+From the frontend folder, start a local static server:
+
+```bash
+npx --yes http-server -p 3000
+```
+
+Open `http://localhost:3000`. The default classroom demo mode does not require the backend or MySQL. Register an account in the browser; its account and cards stay in that browser's local storage.
 
 If your team adds a build tool or development server, document its exact commands here.
 
@@ -85,7 +91,10 @@ Set the deployed backend URL in `config/config.js`:
 
 ```js
 window.CARDIFY_API_URL = 'https://your-api.example.com';
+window.CARDIFY_USE_BACKEND = true;
 ```
+
+For a classroom demo without MySQL, leave `CARDIFY_USE_BACKEND` false (the default). Accounts and cards are saved only in the current browser's local storage; use `true` only after the backend and database are configured.
 
 For example, the frontend may send a request to the backend to:
 - Create a business card.

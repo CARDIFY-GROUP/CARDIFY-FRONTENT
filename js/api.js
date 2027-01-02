@@ -4,7 +4,7 @@
 // HTTP method៖  GET = អាន, POST = បង្កើត, PUT = កែ, DELETE = លុប
 // =====================================================
 
-window.USE_BACKEND = true;
+window.USE_BACKEND = window.CARDIFY_USE_BACKEND === true;
 const API_BASE_URL =
   (window.CARDIFY_API_URL || "http://localhost:4000").replace(/\/$/, "") + "/api";
 const ACCESS_TOKEN_KEY = "cardify:accessToken";
