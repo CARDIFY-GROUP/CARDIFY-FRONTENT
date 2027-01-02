@@ -122,6 +122,15 @@ function deleteUser(email) {
   writeJSON(localStorage, USERS_KEY, remaining);
 }
 
+// រក្សាព័ត៌មាន user ដែល backend បានពិនិត្យរួច (មិនរក្សា password ទេ)
+function startBackendSession(user) {
+  const email = user.email.toLowerCase();
+  const users = getUsers().filter(function (item) { return item.email !== email; });
+  users.push({ name: user.name, email: email, role: "user" });
+  writeJSON(localStorage, USERS_KEY, users);
+  localStorage.setItem(SESSION_KEY, email);
+}
+
 // បង្កើតគណនីថ្មី
 async function registerUser(name, email, password) {
   const response = await fetch("http://localhost:4000/api/auth/register", {
