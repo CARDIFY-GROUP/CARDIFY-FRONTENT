@@ -28,6 +28,11 @@ function findUser(email) {
   return null;
 }
 
+function isDemoAdminEmail(email) {
+  return Boolean(window.CARDIFY_DEMO_ADMIN_EMAIL) &&
+    email === window.CARDIFY_DEMO_ADMIN_EMAIL;
+}
+
 function bytesToHex(buffer) {
   return Array.from(new Uint8Array(buffer), function (byte) {
     return byte.toString(16).padStart(2, "0");
@@ -77,7 +82,11 @@ function getCurrentUser() {
   if (!user) return null;
 
   // ត្រឡប់តែ name, email, role (មិនផ្ដល់ password hash ទេ)
-  return { name: user.name, email: user.email, role: user.role || "user" };
+  return {
+    name: user.name,
+    email: user.email,
+    role: isDemoAdminEmail(email) ? "admin" : (user.role || "user")
+  };
 }
 
 function isAdmin() {
@@ -118,7 +127,7 @@ async function registerUser(name, email, password) {
   users.push({
     name: name.trim(),
     email: cleanEmail,
-    role: "user",
+    role: isDemoAdminEmail(cleanEmail) ? "admin" : "user",
     salt: salt,
     passwordHash: passwordHash
   });

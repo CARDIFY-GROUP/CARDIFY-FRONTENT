@@ -96,6 +96,8 @@ window.CARDIFY_USE_BACKEND = true;
 
 For a classroom demo without MySQL, leave `CARDIFY_USE_BACKEND` false (the default). Accounts and cards are saved only in the current browser's local storage; use `true` only after the backend and database are configured.
 
+For a local-only admin demo, set `localStorage.setItem('cardify:demoAdminEmail', 'admin@example.com')` in that browser's developer console, then register or sign in with that email. This only enables the local demo dashboard; it grants no backend privileges and must not be used as production authorization.
+
 For example, the frontend may send a request to the backend to:
 - Create a business card.
 - Get a user's cards.

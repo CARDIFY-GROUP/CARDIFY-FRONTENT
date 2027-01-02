@@ -15,7 +15,7 @@ const authSource = fs.readFileSync(
   'utf8'
 );
 
-function createApiContext(apiUrl) {
+function createApiContext(apiUrl, demoAdminEmail = '') {
   const localValues = new Map();
   const sessionValues = new Map();
   const makeStorage = (values) => ({
@@ -24,7 +24,11 @@ function createApiContext(apiUrl) {
     removeItem: (key) => values.delete(key)
   });
   const context = {
-    window: { CARDIFY_API_URL: apiUrl, crypto: webcrypto },
+    window: {
+      CARDIFY_API_URL: apiUrl,
+      CARDIFY_DEMO_ADMIN_EMAIL: demoAdminEmail,
+      crypto: webcrypto
+    },
     localStorage: makeStorage(localValues),
     sessionStorage: makeStorage(sessionValues),
     TextEncoder,
@@ -98,4 +102,20 @@ test('local demo registration and sign-in work without an API server', async () 
     vm.runInContext('loginUser("demo@example.com", "wrong-pass")', context),
     /Wrong email or password/
   );
+});
+
+test('configured local demo admin email gets admin-only UI role', async () => {
+  const context = createApiContext(
+    'http://localhost:4000',
+    'admin@example.com'
+  );
+  vm.runInContext(authSource, context);
+
+  await vm.runInContext(
+    'registerUser("Demo Admin", "ADMIN@example.com", "secret123")',
+    context
+  );
+  assert.equal(vm.runInContext('getCurrentUser().role', context), 'admin');
+  const users = JSON.parse(context.localStorage.getItem('cardify:users'));
+  assert.equal(users[0].role, 'admin');
 });
