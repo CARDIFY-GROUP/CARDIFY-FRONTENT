@@ -3,6 +3,8 @@
 // ទំព័រហៅតែ file នេះ។ file នេះសម្រេចថាប្រើ localStorage ឬ Backend
 // =====================================================
 
+const useBackend = window.USE_BACKEND === true;
+
 // បង្កើត card ទទេ ផ្អែកលើ template
 function createEmptyCard(template) {
   return {
@@ -86,7 +88,7 @@ function isMyCard(card) {
 
 async function getAllCards() {
   let cards;
-  if (USE_BACKEND) {
+  if (useBackend) {
     cards = await apiGetCards();
   } else {
     cards = storageGetCards().filter(isMyCard);
@@ -95,7 +97,7 @@ async function getAllCards() {
 }
 
 async function getCardById(id) {
-  if (USE_BACKEND) return apiGetCardById(id);
+  if (useBackend) return apiGetCardById(id);
 
   const card = storageGetCardById(id);
   if (card && !isMyCard(card)) return null;   // card របស់អ្នកផ្សេង
@@ -107,21 +109,24 @@ async function createCard(card) {
   card.updatedAt = card.createdAt;
 
   const user = getCurrentUser();
-  if (user) card.ownerEmail = user.email;   // កត់ម្ចាស់ card
+  if (user) {
+    card.ownerEmail = user.email;   // កត់ម្ចាស់ card
+    card.user_id = user.id;
+  }
 
-  if (USE_BACKEND) return apiCreateCard(card);
+  if (useBackend) return apiCreateCard(card);
   return storageCreateCard(card);
 }
 
 async function updateCard(id, card) {
   card.updatedAt = new Date().toISOString();
 
-  if (USE_BACKEND) return apiUpdateCard(id, card);
+  if (useBackend) return apiUpdateCard(id, card);
   return storageUpdateCard(id, card);
 }
 
 async function deleteCard(id) {
-  if (USE_BACKEND) return apiDeleteCard(id);
+  if (useBackend) return apiDeleteCard(id);
   return storageDeleteCard(id);
 }
 

@@ -4,9 +4,62 @@
 // HTTP method៖  GET = អាន, POST = បង្កើត, PUT = កែ, DELETE = លុប
 // =====================================================
 
-const USE_BACKEND = true;
+window.USE_BACKEND = true;
 const API_BASE_URL = "http://localhost:4000/api";
 const ACCESS_TOKEN_KEY = "cardify:accessToken";
+
+function toFrontendCard(card) {
+  const template = getTemplateById(card.template) || TEMPLATES[0];
+  const user = getCurrentUser();
+
+  return {
+    id: String(card.id),
+    fullName: card.fullname || "",
+    jobTitle: card.job || "",
+    company: card.company || "",
+    email: card.email || "",
+    phone: card.phone_number || "",
+    website: card.website || "",
+    address: card.address || "",
+    description: card.short_description || "",
+    socials: card.social_media_link ? [card.social_media_link] : [],
+    image: card.profile || "",
+    templateId: card.template || "",
+    layout: template.layout || "",
+    colors: Object.assign({}, template.colors),
+    fontFamily: template.font,
+    corners: "rounded",
+    photoShape: "rounded",
+    photoFit: "whole",
+    qr: Object.assign({}, DEFAULT_QR, {
+      custom: card.qr_code || ""
+    }),
+    createdAt: card.created_at || "",
+    updatedAt: card.updated_at || "",
+    ownerEmail: user ? user.email : "",
+    ownerId: card.user_id,
+    user_id: card.user_id
+  };
+}
+
+function toBackendCard(card, includeUserId) {
+  const result = {
+    template: card.templateId || card.template || "",
+    fullname: card.fullName || "",
+    job: card.jobTitle || "",
+    company: card.company || "",
+    email: card.email || "",
+    phone_number: card.phone || "",
+    website: card.website || "",
+    address: card.address || "",
+    short_description: card.description || "",
+    social_media_link: (card.socials || []).join("\n"),
+    profile: card.image || "",
+    qr_code: card.qr && card.qr.custom ? card.qr.custom : ""
+  };
+  if (includeUserId) result.user_id = card.user_id;
+  return result;
+}
 
 // មុខងាររួមសម្រាប់គ្រប់ request ដើម្បីកុំសរសេរកូដពិនិត្យ error ច្រើនដង
 async function request(path, method, body) {
@@ -35,28 +88,32 @@ async function request(path, method, body) {
 
 function apiGetCards() {
   return request("/cards", "GET").then(function (result) {
-    if (Array.isArray(result)) return result;
-    if (Array.isArray(result.data)) return result.data;
-    if (Array.isArray(result.cards)) return result.cards;
+    let cards;
+    if (Array.isArray(result)) cards = result;
+    else if (Array.isArray(result.data)) cards = result.data;
+    else if (Array.isArray(result.cards)) cards = result.cards;
+    else cards = null;
+
+    if (cards) return cards.map(toFrontendCard);
     throw new Error("The cards response has an unexpected format.");
   });
 }
 
 function apiGetCardById(id) {
   return request("/cards/" + encodeURIComponent(id), "GET").then(function (result) {
-    return result.data || result.card || result;
+    return toFrontendCard(result.data || result.card || result);
   });
 }
 
 function apiCreateCard(card) {
-  return request("/cards", "POST", card).then(function (result) {
-    return result.data || result.card || result;
+  return request("/cards", "POST", toBackendCard(card, true)).then(function (result) {
+    return toFrontendCard(result.data || result.card || result);
   });
 }
 
 function apiUpdateCard(id, card) {
-  return request("/cards/" + encodeURIComponent(id), "PUT", card).then(function (result) {
-    return result.data || result.card || result;
+  return request("/cards/" + encodeURIComponent(id), "PUT", toBackendCard(card, false)).then(function (result) {
+    return toFrontendCard(result.data || result.card || result);
   });
 }
 

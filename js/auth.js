@@ -74,6 +74,7 @@ function getCurrentUser() {
   const backendUser = readJSON(localStorage, BACKEND_SESSION_KEY, null);
   if (backendUser && backendUser.email) {
     return {
+      id: backendUser.id,
       name: backendUser.name || backendUser.email,
       email: backendUser.email,
       role: backendUser.role || "user"
