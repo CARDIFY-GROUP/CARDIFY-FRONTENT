@@ -106,7 +106,6 @@ async function handleAuthSubmit(event) {
 
   submitButton.disabled = true;
   try {
-    await adminReady;   // រង់ចាំអោយគណនី admin បង្កើតរួច
     if (mode === "register") {
       await registerUser(name, email, password);
     } else {
@@ -129,10 +128,5 @@ function initLoginPage() {
   document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
   setMode("login");
 }
-
-// បង្កើតគណនី admin (បើបរាជ័យ user ធម្មតានៅតែប្រើបាន)
-const adminReady = ensureAdminAccount().catch(function (error) {
-  console.error(error);
-});
 
 if (canOpenPage) initLoginPage();

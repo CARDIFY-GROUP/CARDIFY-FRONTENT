@@ -23,7 +23,10 @@ function toFrontendCard(card) {
     website: card.website || "",
     address: card.address || "",
     description: card.short_description || "",
-    socials: card.social_media_link ? [card.social_media_link] : [],
+    socials: (card.social_media_link || "")
+      .split(/\r?\n/)
+      .map(function (link) { return link.trim(); })
+      .filter(Boolean),
     image: card.profile || "",
     templateId: card.template || "",
     layout: template.layout || "",

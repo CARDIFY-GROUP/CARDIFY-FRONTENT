@@ -97,6 +97,12 @@ Keep the backend API base URL in one place (for example, in `js/api.js`) rather 
 
 The backend repository README should explain how to start the API and which endpoints are available.
 
+Run the API mapping tests with Node.js:
+
+```bash
+node --test
+```
+
 ## Team Workflow
 
 1. Check your assigned task before coding.
