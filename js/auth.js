@@ -10,6 +10,8 @@
 
 const USERS_KEY = "cardify:users";
 const SESSION_KEY = "cardify:session";   // email របស់អ្នកដែលកំពុង login
+const BACKEND_SESSION_KEY = "cardify:backendUser";
+const ACCESS_TOKEN_KEY = "cardify:accessToken";
 
 // គណនី admin សម្រាប់ demo (ក្នុងប្រព័ន្ធពិត កុំសរសេរ password ក្នុងកូដ)
 const ADMIN_NAME = "Admin";
@@ -69,6 +71,15 @@ async function hashPassword(password, salt) {
 
 // ត្រឡប់ user ដែលកំពុង login ឬ null
 function getCurrentUser() {
+  const backendUser = readJSON(localStorage, BACKEND_SESSION_KEY, null);
+  if (backendUser && backendUser.email) {
+    return {
+      name: backendUser.name || backendUser.email,
+      email: backendUser.email,
+      role: backendUser.role || "user"
+    };
+  }
+
   const email = localStorage.getItem(SESSION_KEY);
   const user = findUser(email);
   if (!user) return null;
@@ -112,37 +123,70 @@ function deleteUser(email) {
 
 // បង្កើតគណនីថ្មី
 async function registerUser(name, email, password) {
-  const cleanEmail = email.trim().toLowerCase();
+  const response = await fetch("http://localhost:4000/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password: password
+    })
+  });
 
-  if (findUser(cleanEmail)) {
-    throw new Error("This email already has an account. Please log in.");
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error("The registration server returned an invalid response.");
   }
 
-  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const passwordHash = await hashPassword(password, salt);
+  if (!response.ok) {
+    throw new Error(result.message || "Could not create the account.");
+  }
+  if (!result.accessToken) {
+    throw new Error("The registration response did not contain an access token.");
+  }
+  if (!result.data || !result.data.email) {
+    throw new Error("The registration response did not contain user data.");
+  }
 
-  const users = getUsers();
-  users.push({ name: name.trim(), email: cleanEmail, role: "user", salt: salt, passwordHash: passwordHash });
-  writeJSON(localStorage, USERS_KEY, users);
-
-  localStorage.setItem(SESSION_KEY, cleanEmail);   // login អោយតែម្ដង
+  localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken);
+  writeJSON(localStorage, BACKEND_SESSION_KEY, result.data);
+  localStorage.setItem(SESSION_KEY, result.data.email);
 }
 
 async function loginUser(email, password)  {
-  const user = findUser(email.trim().toLowerCase());
+  const response = await fetch("http://localhost:4000/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password: password })
+  });
 
-  // ប្រើសារ error តែមួយ ដើម្បីកុំអោយគេដឹងថា email ណាមានក្នុងប្រព័ន្ធ
-  const errorMessage = "Wrong email or password.";
-  if (!user) throw new Error(errorMessage);
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error("The login server returned an invalid response.");
+  }
 
-  const passwordHash = await hashPassword(password, user.salt);
-  if (passwordHash !== user.passwordHash) throw new Error(errorMessage);
+  if (!response.ok) {
+    throw new Error(result.message || "Wrong email or password.");
+  }
+  if (!result.accessToken) {
+    throw new Error("The login response did not contain an access token.");
+  }
+  if (!result.data || !result.data.email) {
+    throw new Error("The login response did not contain user data.");
+  }
 
-
-  localStorage.setItem(SESSION_KEY, user.email);
+  localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken);
+  writeJSON(localStorage, BACKEND_SESSION_KEY, result.data);
+  localStorage.setItem(SESSION_KEY, result.data.email);
 }
 
 function logoutUser() {
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(BACKEND_SESSION_KEY);
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
   sessionStorage.removeItem("cardify:draft");
 }

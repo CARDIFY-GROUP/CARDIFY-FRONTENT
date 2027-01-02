@@ -1,13 +1,12 @@
 // =====================================================
 // api.js – ហៅទៅ Backend (Node.js + Express) ដោយប្រើ fetch()
 //
-// បច្ចុប្បន្នមិនទាន់ប្រើទេ។ ពេល Backend រួចរាល់ ប្ដូរ USE_BACKEND ទៅ true
-//
 // HTTP method៖  GET = អាន, POST = បង្កើត, PUT = កែ, DELETE = លុប
 // =====================================================
 
-const USE_BACKEND = false;
-const API_BASE_URL = "http://localhost:3000/api";
+const USE_BACKEND = true;
+const API_BASE_URL = "http://localhost:4000/api";
+const ACCESS_TOKEN_KEY = "cardify:accessToken";
 
 // មុខងាររួមសម្រាប់គ្រប់ request ដើម្បីកុំសរសេរកូដពិនិត្យ error ច្រើនដង
 async function request(path, method, body) {
@@ -15,6 +14,8 @@ async function request(path, method, body) {
     method: method,
     headers: { "Content-Type": "application/json" }
   };
+  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+  if (accessToken) options.headers.Authorization = "Bearer " + accessToken;
   if (body) options.body = JSON.stringify(body);
 
   try {
@@ -33,19 +34,30 @@ async function request(path, method, body) {
 }
 
 function apiGetCards() {
-  return request("/cards", "GET");
+  return request("/cards", "GET").then(function (result) {
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result.data)) return result.data;
+    if (Array.isArray(result.cards)) return result.cards;
+    throw new Error("The cards response has an unexpected format.");
+  });
 }
 
 function apiGetCardById(id) {
-  return request("/cards/" + encodeURIComponent(id), "GET");
+  return request("/cards/" + encodeURIComponent(id), "GET").then(function (result) {
+    return result.data || result.card || result;
+  });
 }
 
 function apiCreateCard(card) {
-  return request("/cards", "POST", card);
+  return request("/cards", "POST", card).then(function (result) {
+    return result.data || result.card || result;
+  });
 }
 
 function apiUpdateCard(id, card) {
-  return request("/cards/" + encodeURIComponent(id), "PUT", card);
+  return request("/cards/" + encodeURIComponent(id), "PUT", card).then(function (result) {
+    return result.data || result.card || result;
+  });
 }
 
 function apiDeleteCard(id) {
